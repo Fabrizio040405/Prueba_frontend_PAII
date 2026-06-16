@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba - IA Cuello Uterino</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        .caja { border: 2px dashed #ccc; padding: 20px; width: 300px; margin: 0 auto; border-radius: 10px; }
+        button { margin-top: 15px; padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; border-radius: 5px;}
+        button:hover { background-color: #0056b3; }
+        #resultado { margin-top: 20px; font-weight: bold; font-size: 1.2em; color: #333; }
+    </style>
+</head>
+<body>
+
+    <h2>Analizador de Células (Prueba Local)</h2>
+    
+    <div class="caja">
+        <input type="file" id="inputImagen" accept="image/*"><br>
+        <button onclick="enviarImagen()">Analizar Imagen</button>
+    </div>
+
+    <div id="resultado">Esperando imagen...</div>
+
+    <script>
+        async function enviarImagen() {
+            const input = document.getElementById('inputImagen');
+            const textoResultado = document.getElementById('resultado');
+
+            if (input.files.length === 0) {
+                alert("Por favor, selecciona una imagen primero.");
+                return;
+            }
+
+            textoResultado.innerText = "Pensando... 🧠";
+            textoResultado.style.color = "blue";
+
+            // Preparamos la imagen para enviarla al backend
+            const formData = new FormData();
+            formData.append("imagen", input.files[0]);
+
+            const url = 'https://prueba-frontend-paii.onrender.com/'
+
+            try {
+                // Hacemos la petición a Flask
+                const respuesta = await fetch(`${url}/analizar`, {
+                    method: "POST",
+                    body: formData
+                });
+                
+                const datos = await respuesta.json();
+
+                if (datos.error) {
+                    textoResultado.innerText = "Error: " + datos.error;
+                    textoResultado.style.color = "red";
+                } else {
+                    textoResultado.innerText = `Resultado: ${datos.diagnostico} \n(Seguridad: ${datos.confianza}%)`;
+                    textoResultado.style.color = "green";
+                }
+            } catch (error) {
+                textoResultado.innerText = "Error: ¿Está encendido el servidor Flask en el puerto 5000?";
+                textoResultado.style.color = "red";
+            }
+        }
+    </script>
+
+</body>
+</html>
