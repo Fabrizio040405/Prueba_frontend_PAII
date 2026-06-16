@@ -18,7 +18,7 @@
     
     <div class="caja">
         <input type="file" id="inputImagen" accept="image/*"><br>
-        <button onclick="enviarImagen()">Analizar Imagen</button>
+        <button onclick="enviarImagen()" id="boton">Analizar Imagen</button>
     </div>
 
     <div id="resultado">Esperando imagen...</div>
@@ -27,6 +27,8 @@
         async function enviarImagen() {
             const input = document.getElementById('inputImagen');
             const textoResultado = document.getElementById('resultado');
+            const button = document.getElementById('boton');
+
 
             if (input.files.length === 0) {
                 alert("Por favor, selecciona una imagen primero.");
@@ -40,9 +42,10 @@
             const formData = new FormData();
             formData.append("imagen", input.files[0]);
 
-            const url = 'https://prueba-frontend-paii.onrender.com/'
+            const url = 'https://prueba-frontend-paii.onrender.com';
 
             try {
+                button.disabled = true;
                 // Hacemos la petición a Flask
                 const respuesta = await fetch(`${url}/analizar`, {
                     method: "POST",
@@ -58,6 +61,9 @@
                     textoResultado.innerText = `Resultado: ${datos.diagnostico} \n(Seguridad: ${datos.confianza}%)`;
                     textoResultado.style.color = "green";
                 }
+
+                button.disabled = false;
+
             } catch (error) {
                 textoResultado.innerText = "Error: ¿Está encendido el servidor Flask en el puerto 5000?";
                 textoResultado.style.color = "red";
